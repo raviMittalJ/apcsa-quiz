@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AP CSA Practice Quiz</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+        
+        .quiz-info {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin-top: 15px;
+            font-size: 16px;
+        }
+        
+        .info-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .timer {
+            position: sticky;
+            top: 0;
+            background: #f8f9fa;
+            padding: 15px 30px;
+            border-bottom: 2px solid #e9ecef;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+        }
+        
+        .timer-display {
+            font-size: 24px;
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        .timer-display.warning {
+            color: #e74c3c;
+            animation: pulse 1s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+        
+        .progress {
+            font-size: 16px;
+            color: #6c757d;
+        }
+        
+        .quiz-content {
+            padding: 30px;
+        }
+        
+        .question-card {
+            display: none;
+            animation: fadeIn 0.4s ease-in;
+        }
+        
+        .question-card.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #e9ecef;
+        }
+        
+        .question-number {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+        
+        .question-points {
+            color: #28a745;
+            font-weight: bold;
+            font-size: 16px;
+        }
+        
+        .question-text {
+            font-size: 18px;
+            line-height: 1.6;
+            margin-bottom: 25px;
+            color: #2c3e50;
+            white-space: pre-wrap;
+        }
+        
+        .code-block {
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            margin: 15px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            overflow-x: auto;
+            border-radius: 5px;
+        }
+        
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .option {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            padding: 15px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+        
+        .option:hover {
+            background: #e9ecef;
+            border-color: #667eea;
+            transform: translateX(5px);
+        }
+        
+        .option input[type="radio"] {
+            margin-top: 3px;
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+        
+        .option-text {
+            flex: 1;
+            font-size: 16px;
+            line-height: 1.5;
+        }
+        
+        .option.selected {
+            background: #e7f0ff;
+            border-color: #667eea;
+        }
+        
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px solid #e9ecef;
+        }
+        
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+        
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .results {
+            display: none;
+            padding: 40px;
+            text-align: center;
+        }
+        
+        .results.show {
+            display: block;
+        }
+        
+        .score-display {
+            font-size: 72px;
+            font-weight: bold;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin: 20px 0;
+        }
+        
+        .score-message {
+            font-size: 24px;
+            color: #2c3e50;
+            margin-bottom: 30px;
+        }
+        
+        .review-btn {
+            margin-top: 20px;
+        }
+        
+        .answer-review {
+            display: none;
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+        }
+        
+        .answer-review.correct {
+            background: #d4edda;
+            border: 2px solid #28a745;
+        }
+        
+        .answer-review.incorrect {
+            background: #f8d7da;
+            border: 2px solid #dc3545;
+        }
+        
+        .answer-review.show {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎓 AP Computer Science A Practice Quiz</h1>
+            <p>Strings, Loops, Boolean Expressions & Core Concepts</p>
+            <div class="quiz-info">
+                <div class="info-item">
+                    <span>📝</span>
+                    <span>15 Questions</span>
+                </div>
+                <div class="info-item">
+                    <span>⭐</span>
+                    <span>100 Points Total</span>
+                </div>
+                <div class="info-item">
+                    <span>⏱️</span>
+                    <span>35 Minutes</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="timer">
+            <div class="timer-display" id="timer">35:00</div>
+            <div class="progress" id="progress">Question 1 of 15</div>
+        </div>
+        
+        <div class="quiz-content" id="quizContent">
+            <!-- Questions will be inserted here -->
+        </div>
+        
+        <div class="results" id="results">
+            <h2>Quiz Complete! 🎉</h2>
+            <div class="score-display" id="scoreDisplay">0/100</div>
+            <div class="score-message" id="scoreMessage"></div>
+            <button class="btn btn-primary review-btn" onclick="reviewAnswers()">Review Answers</button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                id: 1,
+                points: 6,
+                question: `What is the output of the following code?
+
+String str = "Hello";
+str.concat(" World");
+System.out.println(str);`,
+                options: [
+                    "Hello World",
+                    "Hello",
+                    "World",
+                    "Compilation error"
+                ],
+                correct: 1,
+                explanation: "Strings are immutable in Java. The concat() method returns a new String but doesn't modify the original. Since the returned value isn't stored, str remains 'Hello'."
+            },
+            {
+                id: 2,
+                points: 7,
+                question: `What does the following code print?
+
+String a = "Java";
+String b = "Java";
+String c = new String("Java");
+System.out.println(a == b);
+System.out.println(a == c);
+System.out.println(a.equals(c));`,
+                options: [
+                    "true\\ntrue\\ntrue",
+                    "true\\nfalse\\ntrue",
+                    "false\\nfalse\\ntrue",
+                    "true\\ntrue\\nfalse"
+                ],
+                correct: 1,
+                explanation: "a and b reference the same String literal in the pool (==true). c is a new object (==false). equals() compares content, so a.equals(c) is true."
+            },
+            {
+                id: 3,
+                points: 8,
+                question: `What is printed by the following code?
+
+String text = "Programming";
+int count = 0;
+for (int i = 0; i < text.length(); i++) {
+    if (text.charAt(i) == 'g') {
+        count++;
+    }
+}
+System.out.println(count);`,
+                options: [
+                    "1",
+                    "2",
+                    "3",
+                    "0"
+                ],
+                correct: 1,
+                explanation: "The loop iterates through 'Programming' and counts occurrences of 'g'. There are 2 'g' characters at indices 3 and 10."
+            },
+            {
+                id: 4,
+                points: 7,
+                question: `What is the result of this code?
+
+String s = "AP\\tCSA\\n2025";
+System.out.println(s.length());`,
+                options: [
+                    "11",
+                    "12",
+                    "13",
+                    "15"
+                ],
+                correct: 0,
+                explanation: "Escape sequences count as single characters. \\t is 1 char, \\n is 1 char. Counting: A,P,\\t,C,S,A,\\n,2,0,2,5 = 11 characters total."
+            },
+            {
+                id: 5,
+                points: 6,
+                question: `What does this code output?
+
+String word = "computer";
+System.out.println(word.substring(3, 6));`,
+                options: [
+                    "put",
+                    "comp",
+                    "pute",
+                    "uter"
+                ],
+                correct: 0,
+                explanation: "substring(3, 6) extracts characters from index 3 up to (but not including) index 6. c(0)o(1)m(2)p(3)u(4)t(5) gives 'put'."
+            },
+            {
+                id: 6,
+                points: 7,
+                question: `What is the output?
+
+String str = "Hello\\\"World\\\"";
+System.out.println(str);`,
+                options: [
+                    "Hello\\\"World\\\"",
+                    "Hello\"World\"",
+                    "HelloWorld",
+                    "Compilation error"
+                ],
+                correct: 1,
+                explanation: "\\\" is an escape sequence for a double quote character. The output displays actual quote marks: Hello\"World\""
+            },
+            {
+                id: 7,
+                points: 8,
+                question: `What does this code print?
+
+int x = 5;
+int y = 10;
+String result = (x > 3 && y < 15) ? "Pass" : "Fail";
+System.out.println(result);
+System.out.println(x > 3 || y > 15);`,
+                options: [
+                    "Pass\\ntrue",
+                    "Pass\\nfalse",
+                    "Fail\\ntrue",
+                    "Fail\\nfalse"
+                ],
+                correct: 0,
+                explanation: "First line: (5>3 && 10<15) is (true && true) = true, so 'Pass'. Second line: (5>3 || 10>15) is (true || false) = true."
+            },
+            {
+                id: 8,
+                points: 7,
+                question: `What is the result?
+
+String s1 = "apple";
+String s2 = "banana";
+System.out.println(s1.compareTo(s2));`,
+                options: [
+                    "A negative number",
+                    "A positive number",
+                    "0",
+                    "Compilation error"
+                ],
+                correct: 0,
+                explanation: "compareTo() returns negative when the calling string comes before the parameter alphabetically. 'apple' comes before 'banana', so it returns a negative value."
+            },
+            {
+                id: 9,
+                points: 8,
+                question: `What does this code output?
+
+int sum = 0;
+int i = 1;
+while (i <= 4) {
+    sum += i;
+    i++;
+}
+System.out.println(sum);
+System.out.println(i);`,
+                options: [
+                    "10\\n4",
+                    "10\\n5",
+                    "6\\n4",
+                    "15\\n5"
+                ],
+                correct: 1,
+                explanation: "Loop executes: i=1(sum=1), i=2(sum=3), i=3(sum=6), i=4(sum=10), then i=5 (exits loop). Final: sum=10, i=5."
+            },
+            {
+                id: 10,
+                points: 6,
+                question: `What is the output?
+
+// This calculates the area
+int length = 5; /* width is
+declared below */ int width = 3;
+System.out.println(length * width);`,
+                options: [
+                    "15",
+                    "8",
+                    "Compilation error",
+                    "Runtime error"
+                ],
+                correct: 0,
+                explanation: "Both single-line (//) and multi-line (/* */) comments are properly used. The code executes normally and prints 5 * 3 = 15."
+            },
+            {
+                id: 11,
+                points: 7,
+                question: `What does this print?
+
+System.out.println(Math.pow(2, 3));
+System.out.println(Math.abs(-7.5));
+System.out.println(Math.max(10, 15));`,
+                options: [
+                    "8.0\\n7.5\\n15",
+                    "6\\n7.5\\n15.0",
+                    "8.0\\n7.5\\n15.0",
+                    "8\\n-7.5\\n15"
+                ],
+                correct: 0,
+                explanation: "Math.pow(2,3) returns 2³=8.0 (double). Math.abs(-7.5) returns 7.5. Math.max(10,15) returns 15 (int)."
+            },
+            {
+                id: 12,
+                points: 8,
+                question: `What is the output of this code?
+
+String s = "education";
+int count = 0;
+for (int j = 0; j < s.length(); j++) {
+    if (s.substring(j, j+1).equals("e")) {
+        count++;
+    }
+}
+System.out.println(count);`,
+                options: [
+                    "1",
+                    "2",
+                    "3",
+                    "0"
+                ],
+                correct: 1,
+                explanation: "The loop checks each character. 'education' has 'e' at index 0 and index 6, giving count = 2."
+            },
+            {
+                id: 13,
+                points: 7,
+                question: `What does this code print?
+
+String text = "Java Programming";
+System.out.println(text.indexOf("a"));
+System.out.println(text.indexOf("a", 2));
+System.out.println(text.contains("gram"));`,
+                options: [
+                    "1\\n3\\ntrue",
+                    "1\\n3\\nfalse",
+                    "3\\n10\\ntrue",
+                    "1\\n10\\nfalse"
+                ],
+                correct: 0,
+                explanation: "First 'a' is at index 1. Starting from index 2, next 'a' is at index 3. 'gram' exists in 'Programming', so contains returns true."
+            },
+            {
+                id: 14,
+                points: 8,
+                question: `What is the result?
+
+int num = 7;
+boolean flag = false;
+if (num % 2 == 0 || !flag) {
+    System.out.println("A");
+} else if (num > 5 && flag) {
+    System.out.println("B");
+} else {
+    System.out.println("C");
+}`,
+                options: [
+                    "A",
+                    "B",
+                    "C",
+                    "No output"
+                ],
+                correct: 0,
+                explanation: "First condition: (7%2==0 || !false) is (false || true) = true. So 'A' is printed and other conditions are skipped."
+            },
+            {
+                id: 15,
+                points: 10,
+                question: `What does this complex code output?
+
+String str = "APCSA";
+int sum = 0;
+for (int k = 0; k < str.length(); k++) {
+    if (k % 2 == 0) {
+        sum += str.charAt(k);
+    }
+}
+System.out.println(sum);
+System.out.println((char)(sum / 3));`,
+                options: [
+                    "210\\nF",
+                    "203\\nG",
+                    "210\\nH",
+                    "225\\nK"
+                ],
+                correct: 0,
+                explanation: "Characters at even indices: 'A'(65), 'C'(67), 'A'(65). Sum of ASCII values: 65+67+65+13=210. 210/3=70, which is ASCII for 'F'."
+            }
+        ];
+
+        let currentQuestion = 0;
+        let userAnswers = [];
+        let timeRemaining = 35 * 60; // 35 minutes in seconds
+        let timerInterval;
+
+        function initQuiz() {
+            displayQuestion();
+            startTimer();
+        }
+
+        function displayQuestion() {
+            const quizContent = document.getElementById('quizContent');
+            quizContent.innerHTML = '';
+
+            const q = questions[currentQuestion];
+            
+            const questionCard = document.createElement('div');
+            questionCard.className = 'question-card active';
+            
+            questionCard.innerHTML = `
+                <div class="question-header">
+                    <div class="question-number">Question ${currentQuestion + 1}</div>
+                    <div class="question-points">${q.points} Points</div>
+                </div>
+                <div class="question-text">${q.question.includes('\n') ? '<div class="code-block">' + q.question + '</div>' : q.question}</div>
+                <div class="options">
+                    ${q.options.map((option, index) => `
+                        <label class="option ${userAnswers[currentQuestion] === index ? 'selected' : ''}" onclick="selectOption(${index})">
+                            <input type="radio" name="q${q.id}" value="${index}" ${userAnswers[currentQuestion] === index ? 'checked' : ''}>
+                            <span class="option-text">${option}</span>
+                        </label>
+                    `).join('')}
+                </div>
+                <div class="answer-review" id="review${currentQuestion}"></div>
+                <div class="navigation">
+                    <button class="btn btn-secondary" onclick="previousQuestion()" ${currentQuestion === 0 ? 'disabled' : ''}>
+                        ← Previous
+                    </button>
+                    <button class="btn btn-primary" onclick="nextQuestion()">
+                        ${currentQuestion === questions.length - 1 ? 'Submit Quiz' : 'Next →'}
+                    </button>
+                </div>
+            `;
+            
+            quizContent.appendChild(questionCard);
+            updateProgress();
+        }
+
+        function selectOption(index) {
+            userAnswers[currentQuestion] = index;
+            displayQuestion();
+        }
+
+        function nextQuestion() {
+            if (currentQuestion < questions.length - 1) {
+                currentQuestion++;
+                displayQuestion();
+            } else {
+                submitQuiz();
+            }
+        }
+
+        function previousQuestion() {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                displayQuestion();
+            }
+        }
+
+        function updateProgress() {
+            document.getElementById('progress').textContent = `Question ${currentQuestion + 1} of ${questions.length}`;
+        }
+
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                timeRemaining--;
+                updateTimerDisplay();
+                
+                if (timeRemaining <= 0) {
+                    clearInterval(timerInterval);
+                    submitQuiz();
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timeRemaining / 60);
+            const seconds = timeRemaining % 60;
+            const timerElement = document.getElementById('timer');
+            timerElement.textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+            
+            if (timeRemaining <= 300) { // Last 5 minutes
+                timerElement.classList.add('warning');
+            }
+        }
+
+        function submitQuiz() {
+            clearInterval(timerInterval);
+            
+            let score = 0;
+            questions.forEach((q, index) => {
+                if (userAnswers[index] === q.correct) {
+                    score += q.points;
+                }
+            });
+            
+            document.getElementById('quizContent').style.display = 'none';
+            document.getElementById('timer').style.display = 'none';
+            
+            const results = document.getElementById('results');
+            results.classList.add('show');
+            document.getElementById('scoreDisplay').textContent = `${score}/100`;
+            
+            let message = '';
+            if (score >= 90) message = '🌟 Outstanding! You have mastered these concepts!';
+            else if (score >= 80) message = '🎯 Excellent work! You\'re well prepared for the AP exam!';
+            else if (score >= 70) message = '👍 Good job! Review the missed questions to improve.';
+            else if (score >= 60) message = '📚 Keep practicing! You\'re making progress.';
+            else message = '💪 Don\'t give up! Review the material and try again.';
+            
+            document.getElementById('scoreMessage').textContent = message;
+        }
+
+        function reviewAnswers() {
+            document.getElementById('results').classList.remove('show');
+            document.getElementById('quizContent').style.display = 'block';
+            currentQuestion = 0;
+            
+            questions.forEach((q, index) => {
+                const reviewDiv = document.getElementById(`review${index}`);
+                if (reviewDiv) {
+                    const isCorrect = userAnswers[index] === q.correct;
+                    reviewDiv.classList.add('show', isCorrect ? 'correct' : 'incorrect');
+                    reviewDiv.innerHTML = `
+                        <strong>${isCorrect ? '✓ Correct!' : '✗ Incorrect'}</strong><br>
+                        ${!isCorrect ? `Your answer: ${q.options[userAnswers[index]] || 'Not answered'}<br>` : ''}
+                        Correct answer: ${q.options[q.correct]}<br>
+                        <em>${q.explanation}</em>
+                    `;
+                }
+            });
+            
+            displayQuestion();
+        }
+
+        // Initialize quiz on page load
+        initQuiz();
+    </script>
+</body>
+</html>
